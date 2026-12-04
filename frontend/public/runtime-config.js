@@ -1,0 +1,1 @@
+window.MEDIRECALL_CONFIG = window.MEDIRECALL_CONFIG || {};

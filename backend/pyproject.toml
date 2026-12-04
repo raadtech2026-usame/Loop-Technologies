@@ -1,0 +1,73 @@
+[project]
+name = "medirecall-backend"
+version = "0.1.0"
+description = "Loop multi-tenant patient follow-up and medication reminder SaaS backend"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115.0,<1.0.0",
+    "uvicorn[standard]>=0.32.0,<1.0.0",
+    "pydantic>=2.9.0,<3.0.0",
+    "pydantic-settings>=2.6.0,<3.0.0",
+    "email-validator>=2.2.0,<3.0.0",
+    "sqlalchemy>=2.0.35,<3.0.0",
+    "greenlet>=3.1.0,<4.0.0",
+    "alembic>=1.14.0,<2.0.0",
+    "psycopg[binary]>=3.2.0,<4.0.0",
+    "redis>=6.1.0,<7.0.0",
+    "celery>=5.4.0,<6.0.0",
+    "httpx>=0.27.2,<1.0.0",
+    "argon2-cffi>=23.1.0,<25.0.0",
+    "pyjwt>=2.9.0,<3.0.0",
+    "cryptography>=43.0.0,<46.0.0",
+    "python-multipart>=0.0.12,<1.0.0",
+    "structlog>=24.4.0,<26.0.0",
+    "slowapi>=0.1.9,<1.0.0",
+    "tzdata>=2024.2",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0,<9.0.0",
+    "pytest-asyncio>=0.24.0,<1.0.0",
+    "pytest-cov>=6.0.0,<7.0.0",
+    "aiosqlite>=0.20.0,<1.0.0",
+    "ruff>=0.7.0,<1.0.0",
+    "mypy>=1.13.0,<2.0.0",
+    "fakeredis>=2.25.0,<3.0.0",
+    "respx>=0.21.1,<1.0.0",
+]
+
+[build-system]
+requires = ["setuptools>=75.0.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["app*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["app/tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+filterwarnings = [
+    "ignore::DeprecationWarning",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["."]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "ASYNC"]
+ignore = ["B008", "E501"]
+
+[tool.mypy]
+python_version = "3.12"
+warn_return_any = true
+warn_unused_configs = true
+ignore_missing_imports = true
+plugins = ["pydantic.mypy"]
+exclude = ["alembic/versions"]
