@@ -32,8 +32,9 @@ def upgrade() -> None:
         "\"work_item\":\"Appointment\",\"work_items\":\"Appointments\"}}' "
         "WHERE workspace_profile IS NULL"
     )
-    op.alter_column("organizations", "industry", nullable=False)
-    op.alter_column("organizations", "workspace_profile", nullable=False)
+    with op.batch_alter_table("organizations") as batch_op:
+        batch_op.alter_column("industry", nullable=False)
+        batch_op.alter_column("workspace_profile", nullable=False)
 
     with op.batch_alter_table("organization_memberships") as batch_op:
         batch_op.drop_constraint(
