@@ -9,6 +9,14 @@ import type { WhatsAppIntegration } from '@/types/api';
 
 const PENDING_SIGNUP_KEY = 'loop_whatsapp_signup_pending';
 const CALLBACK_SUBMISSION_KEY = 'loop_whatsapp_callback_submission';
+const SIGNUP_WATCHDOG_MS = 5 * 60 * 1000;
+
+function clearTimer(timer: { current: number | null }) {
+  if (timer.current !== null) {
+    window.clearTimeout(timer.current);
+    timer.current = null;
+  }
+}
 
 interface PendingSignup {
   organizationId: string;
@@ -53,10 +61,32 @@ export function WhatsAppIntegrationPage({ connection, loading, error, refresh }:
   const [pin, setPin] = useState('');
   const signupData = useRef<{ code?: string; codeReceivedAt?: number; wabaId?: string; phoneNumberId?: string; submitted: boolean }>({ submitted: false });
   const finishTimer = useRef<number | null>(null);
+  const signupWatchdog = useRef<number | null>(null);
   const configId = getEmbeddedSignupConfigId();
   const canManage = hasPermission('integration:manage');
   const apiBase = window.MEDIRECALL_CONFIG?.apiBaseUrl || import.meta.env.VITE_API_BASE_URL || '/api/v1';
   const webhookUrl = new URL(`${apiBase.replace(/\/$/, '')}/webhooks/whatsapp`, window.location.origin).toString();
+
+  const scheduleIncompleteSignupNotice = useCallback(() => {
+    if (finishTimer.current !== null) return;
+    finishTimer.current = window.setTimeout(() => {
+      finishTimer.current = null;
+      const values = signupData.current;
+      if (values.submitted) return;
+      const hasCode = Boolean(values.code);
+      const hasAssets = Boolean(values.wabaId && values.phoneNumberId);
+      setBusy(false);
+      sessionStorage.removeItem(PENDING_SIGNUP_KEY);
+      signupData.current = { submitted: false };
+      if (hasCode && !hasAssets) {
+        setNotice('Meta returned a signup code but no WhatsApp account and phone IDs. Choose a WhatsApp account and phone number, then finish signup.');
+      } else if (!hasCode && hasAssets) {
+        setNotice('Meta returned the WhatsApp account details without an exchange code. Reopen signup and choose Finish in Meta.');
+      } else {
+        setNotice('Facebook closed without completing WhatsApp signup. Complete the business and phone number steps in Meta, then choose Finish.');
+      }
+    }, 5000);
+  }, []);
 
   useEffect(() => {
     if (!configId) return;
@@ -71,6 +101,8 @@ export function WhatsAppIntegrationPage({ connection, loading, error, refresh }:
     const values = signupData.current;
     if (values.submitted || !values.code || !values.wabaId || !values.phoneNumberId) return;
     if (values.codeReceivedAt && Date.now() - values.codeReceivedAt > 25_000) {
+      clearTimer(finishTimer);
+      clearTimer(signupWatchdog);
       sessionStorage.removeItem(PENDING_SIGNUP_KEY);
       setBusy(false);
       setNotice('Meta’s temporary signup code expired before it could be exchanged. Please start signup again.');
@@ -79,11 +111,15 @@ export function WhatsAppIntegrationPage({ connection, loading, error, refresh }:
     }
     const pending = readPendingSignup();
     if (!pending) {
+      clearTimer(finishTimer);
+      clearTimer(signupWatchdog);
       setBusy(false);
       setNotice('This signup session expired. Start again to safely connect your organization.');
       return;
     }
     values.submitted = true;
+    clearTimer(finishTimer);
+    clearTimer(signupWatchdog);
     setBusy(true);
     setNotice('Finishing your secure WhatsApp connection…');
     try {
@@ -99,6 +135,8 @@ export function WhatsAppIntegrationPage({ connection, loading, error, refresh }:
     } finally {
       setBusy(false);
       values.code = undefined;
+      clearTimer(finishTimer);
+      clearTimer(signupWatchdog);
     }
   }, [queryClient, refresh]);
 
@@ -108,7 +146,8 @@ export function WhatsAppIntegrationPage({ connection, loading, error, refresh }:
       const message = parseSignupMessage(event.data);
       if (!message) return;
       if (message.event === 'CANCEL') {
-        if (finishTimer.current !== null) window.clearTimeout(finishTimer.current);
+        clearTimer(finishTimer);
+        clearTimer(signupWatchdog);
         signupData.current = { submitted: false };
         setBusy(false);
         setNotice('You cancelled WhatsApp setup. You can continue whenever you are ready.');
@@ -116,7 +155,8 @@ export function WhatsAppIntegrationPage({ connection, loading, error, refresh }:
         return;
       }
       if (message.event === 'ERROR') {
-        if (finishTimer.current !== null) window.clearTimeout(finishTimer.current);
+        clearTimer(finishTimer);
+        clearTimer(signupWatchdog);
         signupData.current = { submitted: false };
         setBusy(false);
         setNotice('Meta reported an issue during signup. Review the details in the Meta dialog and try again.');
@@ -124,6 +164,9 @@ export function WhatsAppIntegrationPage({ connection, loading, error, refresh }:
         return;
       }
       if (message.event === 'FINISH_ONLY_WABA' || message.event === 'FINISH_GRANT_ONLY_API_ACCESS') {
+        clearTimer(finishTimer);
+        clearTimer(signupWatchdog);
+        sessionStorage.removeItem(PENDING_SIGNUP_KEY);
         setBusy(false);
         setNotice('Meta completed signup without a business phone number. Restart and choose a WhatsApp Cloud API phone number to connect messaging.');
         return;
@@ -132,34 +175,31 @@ export function WhatsAppIntegrationPage({ connection, loading, error, refresh }:
       const waba = message.data?.waba_id;
       const phone = message.data?.phone_number_id;
       if (typeof waba !== 'string' || !waba.trim()) {
+        clearTimer(signupWatchdog);
+        sessionStorage.removeItem(PENDING_SIGNUP_KEY);
         setBusy(false);
         setNotice('Meta did not return a WhatsApp Business Account ID. Please restart signup and select your account.');
         return;
       }
       if (typeof phone !== 'string' || !phone.trim()) {
+        clearTimer(signupWatchdog);
+        sessionStorage.removeItem(PENDING_SIGNUP_KEY);
         setBusy(false);
         setNotice('Meta did not return a business phone number. Choose a phone number in the signup flow and try again.');
         return;
       }
       signupData.current.wabaId = waba;
       signupData.current.phoneNumberId = phone;
-      if (!signupData.current.code && finishTimer.current === null) {
-        finishTimer.current = window.setTimeout(() => {
-          finishTimer.current = null;
-          if (!signupData.current.code) {
-            setBusy(false);
-            setNotice('Meta finished signup but did not return an exchange code. Choose Finish in the Meta window instead of closing it, then try again.');
-          }
-        }, 5000);
-      }
-      void finishExchange();
+      if (signupData.current.code) void finishExchange();
+      else scheduleIncompleteSignupNotice();
     };
     window.addEventListener('message', onMessage);
     return () => {
       window.removeEventListener('message', onMessage);
-      if (finishTimer.current !== null) window.clearTimeout(finishTimer.current);
+      clearTimer(finishTimer);
+      clearTimer(signupWatchdog);
     };
-  }, [finishExchange]);
+  }, [finishExchange, scheduleIncompleteSignupNotice]);
 
   if (loading) return <LoadingState />;
   if (error) return <ErrorAlert message={error} />;
@@ -171,26 +211,39 @@ export function WhatsAppIntegrationPage({ connection, loading, error, refresh }:
     if (!canManage) { setNotice('You need integration management permission to connect WhatsApp.'); return; }
     if (!/^\d{6}$/.test(pin)) { setNotice('Enter a six digit WhatsApp two-step verification PIN to register this phone number.'); return; }
 
+    clearTimer(finishTimer);
+    clearTimer(signupWatchdog);
     const pending: PendingSignup = { organizationId, pin, state: crypto.randomUUID(), startedAt: Date.now() };
     sessionStorage.setItem(PENDING_SIGNUP_KEY, JSON.stringify(pending));
     signupData.current = { submitted: false };
     setNotice('Complete the Meta signup window. Keep this tab open while the connection is being secured.');
     setBusy(true);
+    signupWatchdog.current = window.setTimeout(() => {
+      signupWatchdog.current = null;
+      setBusy(false);
+      sessionStorage.removeItem(PENDING_SIGNUP_KEY);
+      signupData.current = { submitted: false };
+      setNotice('Meta signup did not finish within five minutes. Close the Meta window and start again.');
+    }, SIGNUP_WATCHDOG_MS);
     try {
       sdk.login((response) => {
         const code = response.authResponse?.code;
         if (code) {
-          if (finishTimer.current !== null) {
-            window.clearTimeout(finishTimer.current);
-            finishTimer.current = null;
-          }
           signupData.current.code = code;
           signupData.current.codeReceivedAt = Date.now();
-          void finishExchange();
-        } else if (response.status === 'unknown' || response.status === 'not_authorized') {
+          if (signupData.current.wabaId && signupData.current.phoneNumberId) void finishExchange();
+          else scheduleIncompleteSignupNotice();
+        } else {
+          clearTimer(finishTimer);
+          clearTimer(signupWatchdog);
           setBusy(false);
-          setNotice('Meta sign-in was cancelled or not authorized. You can try again.');
+          setNotice(response.status === 'unknown' || response.status === 'not_authorized'
+            ? 'Meta sign-in was cancelled or not authorized. You can try again.'
+            : response.authResponse
+              ? 'Facebook authorization completed, but Meta did not return the WhatsApp signup code. Complete the WhatsApp setup and choose Finish, then retry.'
+              : 'Facebook closed without returning a WhatsApp signup result. Check the Meta signup dialog and try again.');
           sessionStorage.removeItem(PENDING_SIGNUP_KEY);
+          signupData.current = { submitted: false };
         }
       }, {
         config_id: configId,
@@ -199,6 +252,8 @@ export function WhatsAppIntegrationPage({ connection, loading, error, refresh }:
         extras: { setup: {} },
       });
     } catch {
+      clearTimer(finishTimer);
+      clearTimer(signupWatchdog);
       setBusy(false);
       sessionStorage.removeItem(PENDING_SIGNUP_KEY);
       setNotice('Meta sign-in could not be opened. Please allow pop-ups and try again.');

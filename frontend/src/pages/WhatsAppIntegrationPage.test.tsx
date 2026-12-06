@@ -94,6 +94,42 @@ describe('WhatsApp Meta Embedded Signup', () => {
     expect(mocks.apiRequest).not.toHaveBeenCalled();
   });
 
+  it('stops loading and explains when Facebook authorizes without returning a signup code', async () => {
+    const loginCallback = await beginSignup();
+    await act(async () => { loginCallback({ authResponse: {}, status: 'connected' }); });
+    expect(await screen.findByText(/Facebook authorization completed, but Meta did not return/i)).toBeInTheDocument();
+    expect(mocks.apiRequest).not.toHaveBeenCalled();
+  });
+
+  it('reports an expired pending signup without calling the backend', async () => {
+    const loginCallback = await beginSignup();
+    const pending = JSON.parse(sessionStorage.getItem('loop_whatsapp_signup_pending') || '{}');
+    pending.startedAt = Date.now() - 11 * 60 * 1000;
+    sessionStorage.setItem('loop_whatsapp_signup_pending', JSON.stringify(pending));
+    await act(async () => {
+      loginCallback({ authResponse: { code: 'temporary-code' } });
+      sendFinish({ waba_id: 'waba-123', phone_number_id: 'phone-456' });
+    });
+    expect(await screen.findByText(/signup session expired/i)).toBeInTheDocument();
+    expect(mocks.apiRequest).not.toHaveBeenCalled();
+  });
+
+  it('clears the busy state if Meta never returns a callback', async () => {
+    renderWithProviders(<WhatsAppIntegrationPage connection={null} loading={false} refresh={vi.fn()} />, '/integrations/whatsapp');
+    fireEvent.change(await screen.findByLabelText(/two-step verification pin/i), { target: { value: '123456' } });
+    const button = await screen.findByRole('button', { name: /continue with facebook/i });
+    vi.useFakeTimers();
+    try {
+      fireEvent.click(button);
+      expect(mocks.login).toHaveBeenCalledOnce();
+      await act(async () => { vi.advanceTimersByTime(5 * 60 * 1000); });
+      expect(screen.getByText(/did not finish within five minutes/i)).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /continue with facebook/i })).not.toBeDisabled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('shows API failures without losing the organization scope', async () => {
     mocks.apiRequest.mockRejectedValueOnce(new Error('Meta onboarding could not be completed.'));
     const loginCallback = await beginSignup();
