@@ -6,6 +6,7 @@ import { Activity, ArrowRight, CalendarDays, CheckCircle2, Clock3, MessageSquare
 import { apiRequest, ApiError } from '@/services/apiClient';
 import { useAuth } from '@/app/AuthContext';
 import { WorkspaceReportsPage } from '@/pages/WorkspacePages';
+import { WhatsAppIntegrationPage } from '@/pages/WhatsAppIntegrationPage';
 import { Badge, Button, Card, ConfirmDialog, EmptyState, ErrorAlert, Input, LoadingState, Select, statusTone } from '@/components/ui';
 import type { Appointment, DashboardMetrics, MedicationSchedule, NotificationRecord, PaginatedResponse, Patient, PatientHistory, AuthTokenResponse, Organization, StaffMember, WhatsAppIntegration, OrganizationSubscription, ReportsOverview, SubscriptionPlan } from '@/types/api';
 
@@ -160,24 +161,13 @@ export function ManagementPage({kind,title,description}:{kind:ManagementKind;tit
   const subscription=useQuery({queryKey:['subscription'],queryFn:()=>apiRequest<OrganizationSubscription>('/subscriptions/current'),enabled:kind==='subscription'});
   const admin=useQuery({queryKey:['admin-overview'],queryFn:()=>apiRequest<Record<string,unknown>>('/admin/overview'),enabled:kind==='admin'});
   return <div className="space-y-6"><div><p className="text-sm font-medium text-brand-700">Workspace</p><h1 className="mt-1 text-3xl font-semibold tracking-tight text-slate-950">{title}</h1><p className="mt-2 text-sm text-slate-500">{description}</p></div>
-    {kind==='whatsapp'&&<WhatsAppPage connection={connection.data} loading={connection.isLoading} error={connection.error?.message} refresh={()=>void connection.refetch()}/>}
+    {kind==='whatsapp'&&<WhatsAppIntegrationPage connection={connection.data} loading={connection.isLoading} error={connection.error?.message} refresh={()=>void connection.refetch()}/>}
     {kind==='staff'&&<StaffPage staff={staff.data||[]} loading={staff.isLoading} error={staff.error?.message} refresh={()=>void staff.refetch()}/>}
     {kind==='settings'&&<OrganizationSettings org={org.data} loading={org.isLoading} error={org.error?.message} refresh={()=>void org.refetch()}/>}
     {kind==='reports'&&(workspaceOrg.data?.workspace_profile?.modules?.includes('healthcare') ? <ReportsPage report={report.data} loading={report.isLoading} error={report.error?.message}/> : <WorkspaceReportsPage/>)}
     {kind==='subscription'&&<SubscriptionPage subscription={subscription.data} loading={subscription.isLoading} error={subscription.error?.message} refresh={()=>void subscription.refetch()}/>}
     {kind==='admin'&&<AdminPage data={admin.data} loading={admin.isLoading} error={admin.error?.message}/>}
   </div>;
-}
-function WhatsAppPage({connection,loading,error,refresh}:{connection?:WhatsAppIntegration|null;loading:boolean;error?:string;refresh:()=>void}){
-  const [notice,setNotice]=useState('');const [busy,setBusy]=useState(false);
-  const apiBase=window.MEDIRECALL_CONFIG?.apiBaseUrl||import.meta.env.VITE_API_BASE_URL||'/api/v1';
-  const callbackUrl=new URL(`${apiBase.replace(/\/$/,'')}/webhooks/whatsapp`,window.location.origin).toString();
-  const action=async(path:string,body?:unknown)=>{setBusy(true);setNotice('');try{await apiRequest(path,{method:'POST',...(body?{body:JSON.stringify(body)}:{})});setNotice(path.endsWith('disconnect')?'WhatsApp disconnected.':'WhatsApp connection updated.');refresh()}catch(e){setNotice(e instanceof Error?e.message:'Request failed.')}finally{setBusy(false)}};
-  if(loading)return <LoadingState/>;if(error)return <ErrorAlert message={error}/>;
-  return <Card className="p-6"><div className="flex flex-wrap items-start justify-between gap-4"><div><h2 className="font-semibold">Organization WhatsApp Business account</h2><p className="mt-1 text-sm text-slate-500">Credentials are encrypted at rest and scoped to this organization.</p></div>{connection&&<Badge tone={statusTone(connection.connection_status)}>{connection.connection_status}</Badge>}</div>
-    {connection?<div className="mt-5 grid gap-4 sm:grid-cols-2"><Info label="Business name" value={connection.business_name}/><Info label="Display phone" value={connection.display_phone_number}/><Info label="WABA ID" value={connection.waba_id}/><Info label="Phone number ID" value={connection.phone_number_id}/><Info label="Webhook" value={connection.webhook_configured?'Configured':'Not configured'}/><Info label="Token expiry" value={connection.token_expires_at?new Date(connection.token_expires_at).toLocaleString():'Not provided'}/><div className="flex flex-wrap gap-2 sm:col-span-2"><Button variant="secondary" loading={busy} onClick={()=>void action('/whatsapp/validate')}>Validate connection</Button><Button variant="danger" loading={busy} onClick={()=>void action('/whatsapp/disconnect')}>Disconnect</Button></div></div>:<form className="mt-5 grid gap-4 sm:grid-cols-2" onSubmit={e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.currentTarget).entries());void action('/whatsapp/connect',{waba_id:d.waba_id,phone_number_id:d.phone_number_id,display_phone_number:d.display_phone_number,business_name:d.business_name,access_token:d.access_token,verify_with_meta:true})}}><Input label="Business name" name="business_name" required/><Input label="Display phone number" name="display_phone_number" placeholder="+252…" required/><Input label="WhatsApp Business Account ID" name="waba_id" required/><Input label="Phone number ID" name="phone_number_id" required/><div className="sm:col-span-2"><Input label="Permanent access token" name="access_token" type="password" autoComplete="new-password" required/></div><div className="sm:col-span-2"><Button type="submit" loading={busy}>Connect WhatsApp account</Button></div></form>}
-    {notice&&<p role="status" className="mt-4 text-sm text-brand-700">{notice}</p>}<p className="mt-4 rounded-lg bg-slate-50 p-3 text-xs leading-5 text-slate-600">Meta callback URL: <code>{callbackUrl}</code>. Configure the same URL and verify token in Meta Developers. Use the embedded signup/OAuth onboarding for production tenant onboarding.</p>
-  </Card>;
 }
 function Info({label,value}:{label:string;value:string}){return <div><p className="text-xs font-medium uppercase tracking-wide text-slate-400">{label}</p><p className="mt-1 break-all text-sm font-medium text-slate-800">{value}</p></div>}
 function StaffPage({staff,loading,error,refresh}:{staff:StaffMember[];loading:boolean;error?:string;refresh:()=>void}){

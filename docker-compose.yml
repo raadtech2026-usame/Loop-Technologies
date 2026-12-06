@@ -147,6 +147,8 @@ services:
         condition: service_healthy
     environment:
       API_BASE_URL: ${API_BASE_URL:-https://loop-api.raadsystems.tech/api/v1}
+      # Public Meta configuration ID only; never pass the Meta App Secret here.
+      META_EMBEDDED_SIGNUP_CONFIG_ID: ${META_EMBEDDED_SIGNUP_CONFIG_ID:-}
 
 volumes:
   postgres_data:

@@ -152,23 +152,77 @@ async def exchange_whatsapp_oauth_code(
             "META_APP_ID and META_APP_SECRET must be configured for WhatsApp OAuth onboarding"
         )
 
-    url = f"https://graph.facebook.com/{settings.meta_graph_api_version}/oauth/access_token"
-    async with httpx.AsyncClient(timeout=15.0) as client:
-        resp = await client.get(
-            url,
-            params={
-                "client_id": settings.meta_app_id,
-                "client_secret": settings.meta_app_secret,
-                "code": payload.code,
-                "redirect_uri": settings.meta_oauth_redirect_uri,
-            },
-        )
-    if resp.status_code >= 400:
-        raise ValidationAppError("Failed to exchange Meta OAuth authorization code")
-    token_data = resp.json()
-    access_token = str(token_data.get("access_token", ""))
-    if not access_token:
-        raise ValidationAppError("Meta OAuth response did not include an access_token")
+    graph_url = f"https://graph.facebook.com/{settings.meta_graph_api_version}"
+    timeout = httpx.Timeout(20.0, connect=5.0)
+    async with httpx.AsyncClient(timeout=timeout) as client:
+        try:
+            token_resp = await client.get(
+                f"{graph_url}/oauth/access_token",
+                params={
+                    "client_id": settings.meta_app_id,
+                    "client_secret": settings.meta_app_secret,
+                    "code": payload.code,
+                },
+            )
+            token_resp.raise_for_status()
+            token_data = token_resp.json()
+            if not isinstance(token_data, dict):
+                raise ValidationAppError("Meta returned an invalid onboarding response")
+            access_token = str(token_data.get("access_token", ""))
+            if not access_token:
+                raise ValidationAppError("Meta did not return an onboarding access token")
+
+            auth_headers = {"Authorization": f"Bearer {access_token}"}
+            phone_resp = await client.get(
+                f"{graph_url}/{payload.phone_number_id}",
+                params={"fields": "display_phone_number,verified_name"},
+                headers=auth_headers,
+            )
+            phone_resp.raise_for_status()
+            phone_info = phone_resp.json()
+            if not isinstance(phone_info, dict):
+                raise ValidationAppError("Meta returned an invalid WhatsApp phone profile")
+            account_resp = await client.get(
+                f"{graph_url}/{payload.waba_id}",
+                params={"fields": "name"},
+                headers=auth_headers,
+            )
+            account_resp.raise_for_status()
+            account_info = account_resp.json()
+            if not isinstance(account_info, dict):
+                raise ValidationAppError("Meta returned an invalid WhatsApp business profile")
+            business_name = str(account_info.get("name") or phone_info.get("verified_name") or "").strip()
+            display_phone_number = str(phone_info.get("display_phone_number") or "").strip()
+            if len(display_phone_number) < 5 or len(business_name) < 2:
+                raise ValidationAppError("Meta did not return the WhatsApp business profile details")
+
+            # Tech Provider onboarding requires explicitly subscribing this customer's WABA
+            # and registering its business phone number with the customer's 2-step PIN.
+            subscribe_resp = await client.post(
+                f"{graph_url}/{payload.waba_id}/subscribed_apps",
+                headers=auth_headers,
+            )
+            subscribe_resp.raise_for_status()
+            subscribe_data = subscribe_resp.json()
+            if not isinstance(subscribe_data, dict) or subscribe_data.get("success") is not True:
+                raise ValidationAppError("Meta did not confirm the WhatsApp webhook subscription")
+            register_resp = await client.post(
+                f"{graph_url}/{payload.phone_number_id}/register",
+                headers=auth_headers,
+                json={"messaging_product": "whatsapp", "pin": payload.registration_pin},
+            )
+            register_resp.raise_for_status()
+            register_data = register_resp.json()
+            if not isinstance(register_data, dict) or register_data.get("success") is not True:
+                raise ValidationAppError("Meta did not confirm the WhatsApp phone registration")
+        except ValidationAppError:
+            raise
+        except (httpx.HTTPError, ValueError, KeyError) as exc:
+            # Do not propagate provider request URLs or response bodies: they may contain
+            # one-time codes or access tokens.
+            raise ValidationAppError(
+                "Meta onboarding could not be completed. Review the WhatsApp setup and try again."
+            ) from exc
 
     return await connect_whatsapp_account(
         db,
@@ -176,8 +230,8 @@ async def exchange_whatsapp_oauth_code(
         WhatsAppConnectRequest(
             waba_id=payload.waba_id,
             phone_number_id=payload.phone_number_id,
-            display_phone_number=payload.display_phone_number,
-            business_name=payload.business_name,
+            display_phone_number=display_phone_number,
+            business_name=business_name,
             access_token=access_token,
             verify_with_meta=False,
         ),

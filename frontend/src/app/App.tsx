@@ -10,6 +10,7 @@ import { RegisterPage } from '@/pages/public/RegisterPage';
 import { ForgotPasswordPage } from '@/pages/public/ForgotPasswordPage';
 import { LoadingState } from '@/components/ui';
 import { WorkspaceDashboardPage, WorkspaceRecordsPage, WorkspaceWorkItemsPage } from '@/pages/WorkspacePages';
+import { WhatsAppOAuthCallbackPage } from '@/pages/WhatsAppIntegrationPage';
 
 function RequireAuth() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -29,6 +30,7 @@ export function App() {
       <Route path="/reset-password" element={<AuthPage mode="reset" />} />
     </Route>
     <Route element={<RequireAuth />}>
+      <Route path="/integrations/whatsapp/callback" element={<WhatsAppOAuthCallbackPage />} />
       <Route path="/dashboard" element={<WorkspaceDashboardPage />} />
       <Route path="/workspace/records" element={<WorkspaceRecordsPage />} />
       <Route path="/workspace/work-items" element={<WorkspaceWorkItemsPage />} />

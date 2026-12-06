@@ -2,7 +2,7 @@ import type { AuthTokenResponse } from '@/types/api';
 
 declare global {
   interface Window {
-    MEDIRECALL_CONFIG?: { apiBaseUrl?: string };
+    MEDIRECALL_CONFIG?: { apiBaseUrl?: string; metaEmbeddedSignupConfigId?: string };
   }
 }
 

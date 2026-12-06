@@ -20,8 +20,7 @@ class WhatsAppOAuthExchangeRequest(BaseModel):
     code: str = Field(min_length=6, max_length=2048)
     waba_id: str = Field(min_length=3, max_length=64)
     phone_number_id: str = Field(min_length=3, max_length=64)
-    display_phone_number: str = Field(min_length=5, max_length=32)
-    business_name: str = Field(min_length=2, max_length=200)
+    registration_pin: str = Field(pattern=r"^\d{6}$")
 
 
 class WhatsAppRotateTokenRequest(BaseModel):

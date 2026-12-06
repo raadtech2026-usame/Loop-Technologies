@@ -62,7 +62,7 @@ class Settings(BaseSettings):
     rate_limit_auth: str = "15/minute"
 
     # Meta WhatsApp Business Platform Cloud API
-    meta_graph_api_version: str = "v21.0"
+    meta_graph_api_version: str = "v27.0"
     meta_app_id: str = ""
     meta_app_secret: str = ""
     meta_webhook_verify_token: str = ""
