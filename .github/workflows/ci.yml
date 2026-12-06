@@ -40,7 +40,7 @@ jobs:
     env:
       ENVIRONMENT: test
       SECRET_KEY: ci-only-secret-key-change-before-production-123456
-      ENCRYPTION_KEY: MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDA=
+      ENCRYPTION_KEY: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
       DATABASE_URL: postgresql+psycopg://loop_ci:ci-only-password@localhost:5432/loop_ci
       REDIS_URL: redis://localhost:6379/0
       CELERY_BROKER_URL: redis://localhost:6379/1
