@@ -3,7 +3,7 @@
 from datetime import datetime
 from uuid import UUID
 
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, field_validator
 
 
 class RegisterOrganizationRequest(BaseModel):
@@ -12,12 +12,22 @@ class RegisterOrganizationRequest(BaseModel):
     password: str = Field(min_length=8, max_length=128)
     phone: str | None = Field(default=None, max_length=32)
     organization_name: str = Field(min_length=2, max_length=200)
-    industry: str | None = Field(default=None, min_length=2, max_length=80, strip_whitespace=True)
+    industry: str | None = Field(default=None, min_length=2, max_length=80)
     # Accepted during transition for older clients; not used to select product behavior.
     facility_type: str | None = Field(default=None, max_length=50)
     timezone: str = Field(default="Africa/Mogadishu", max_length=64)
     default_language: str = Field(default="en", pattern="^(en|so|ar)$")
     country: str = Field(default="SO", min_length=2, max_length=64)
+
+    @field_validator("industry")
+    @classmethod
+    def normalize_industry(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        value = value.strip()
+        if value and len(value) < 2:
+            raise ValueError("Industry must contain at least two characters")
+        return value or None
 
 
 class LoginRequest(BaseModel):

@@ -35,17 +35,16 @@ def upgrade() -> None:
     op.alter_column("organizations", "industry", nullable=False)
     op.alter_column("organizations", "workspace_profile", nullable=False)
 
-    op.drop_constraint(
-        "ck_organization_memberships_membership_role_valid",
-        "organization_memberships",
-        type_="check",
-    )
-    op.create_check_constraint(
-        op.f("ck_organization_memberships_membership_role_valid"),
-        "organization_memberships",
-        "role IN ('org_owner','org_admin','doctor','dentist','receptionist','nurse','staff',"
-        "'manager','operator','member')",
-    )
+    with op.batch_alter_table("organization_memberships") as batch_op:
+        batch_op.drop_constraint(
+            op.f("ck_organization_memberships_membership_role_valid"),
+            type_="check",
+        )
+        batch_op.create_check_constraint(
+            op.f("ck_organization_memberships_membership_role_valid"),
+            "role IN ('org_owner','org_admin','doctor','dentist','receptionist','nurse','staff',"
+            "'manager','operator','member')",
+        )
 
     op.create_table(
         "workspace_records",
@@ -125,12 +124,14 @@ def downgrade() -> None:
             op.execute(f"ALTER TABLE {table} DISABLE ROW LEVEL SECURITY")
     op.drop_table("workspace_work_items")
     op.drop_table("workspace_records")
-    op.drop_constraint("ck_organization_memberships_membership_role_valid",
-                       "organization_memberships", type_="check")
-    op.create_check_constraint(
-        op.f("ck_organization_memberships_membership_role_valid"),
-        "organization_memberships",
-        "role IN ('org_owner','org_admin','doctor','dentist','receptionist','nurse','staff')",
-    )
+    with op.batch_alter_table("organization_memberships") as batch_op:
+        batch_op.drop_constraint(
+            op.f("ck_organization_memberships_membership_role_valid"),
+            type_="check",
+        )
+        batch_op.create_check_constraint(
+            op.f("ck_organization_memberships_membership_role_valid"),
+            "role IN ('org_owner','org_admin','doctor','dentist','receptionist','nurse','staff')",
+        )
     op.drop_column("organizations", "workspace_profile")
     op.drop_column("organizations", "industry")

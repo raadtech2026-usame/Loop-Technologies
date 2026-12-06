@@ -24,8 +24,8 @@ from app.modules.workspace.service import (
     create_work_item,
     list_records,
     list_work_items,
-    update_work_item,
     update_record,
+    update_work_item,
 )
 
 router = APIRouter(prefix="/workspace", tags=["Workspace"])

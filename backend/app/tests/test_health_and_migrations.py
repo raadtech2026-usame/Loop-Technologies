@@ -5,7 +5,8 @@ from pathlib import Path
 from alembic.config import Config
 from httpx import AsyncClient
 from pydantic import ValidationError
-from sqlalchemy import create_engine, inspect
+from sqlalchemy import create_engine, inspect, text
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from alembic import command
 
@@ -22,7 +23,17 @@ async def test_health_endpoint(client: AsyncClient) -> None:
     assert versioned_response.status_code == 200
 
 
-async def test_readiness_endpoint(client: AsyncClient) -> None:
+async def test_readiness_endpoint(client: AsyncClient, db_session: AsyncSession) -> None:
+    from app.api.v1.health import _expected_migration_head
+
+    await db_session.execute(
+        text("CREATE TABLE alembic_version (version_num VARCHAR(32) NOT NULL)")
+    )
+    await db_session.execute(
+        text("INSERT INTO alembic_version (version_num) VALUES (:version)"),
+        {"version": _expected_migration_head()},
+    )
+    await db_session.commit()
     response = await client.get("/health/ready")
     assert response.status_code == 200
     payload = response.json()
