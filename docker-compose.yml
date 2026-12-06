@@ -131,7 +131,7 @@ services:
       start_period: 15s
 
   frontend:
-    image: ${LOOP_FRONTEND_IMAGE:-ghcr.io/raadtech2026-usame/loop-web:ccd44c948e80c46998d1cf2c4c6b7a6a12a09e5c}
+    image: ${LOOP_FRONTEND_IMAGE:-ghcr.io/raadtech2026-usame/loop-web:latest}
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true
@@ -140,6 +140,8 @@ services:
     cap_add:
       - NET_BIND_SERVICE
       - CHOWN
+      - SETGID
+      - SETUID
     depends_on:
       backend:
         condition: service_healthy
