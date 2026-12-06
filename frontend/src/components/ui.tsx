@@ -15,17 +15,17 @@ export function Button({
   loading?: boolean;
 }) {
   const base =
-    'inline-flex items-center justify-center gap-2 rounded-lg font-medium transition focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-1 disabled:opacity-50 disabled:cursor-not-allowed';
+    'inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 active:translate-y-0';
   const variants = {
-    primary: 'bg-brand-600 text-white hover:bg-brand-700 shadow-sm',
-    secondary: 'bg-white text-slate-700 border border-slate-300 hover:bg-slate-50',
-    danger: 'bg-red-600 text-white hover:bg-red-700',
-    ghost: 'text-slate-600 hover:bg-slate-100',
+    primary: 'bg-gradient-to-r from-brand-600 to-brand-500 text-white shadow-lg shadow-brand-600/20 hover:-translate-y-0.5 hover:shadow-xl',
+    secondary: 'border border-slate-200 bg-white text-slate-700 shadow-sm hover:-translate-y-0.5 hover:border-brand-200 hover:bg-brand-50/60 hover:text-brand-900',
+    danger: 'bg-gradient-to-r from-rose-600 to-red-500 text-white shadow-md shadow-red-600/15 hover:-translate-y-0.5 hover:shadow-lg',
+    ghost: 'text-slate-600 hover:bg-brand-50 hover:text-brand-800',
   };
   const sizes = {
-    sm: 'px-3 py-1.5 text-xs',
-    md: 'px-4 py-2 text-sm',
-    lg: 'px-5 py-2.5 text-base',
+    sm: 'px-3.5 py-2 text-xs',
+    md: 'px-4 py-2.5 text-sm',
+    lg: 'px-6 py-3 text-base',
   };
   return (
     <button
@@ -45,17 +45,17 @@ export const Input = React.forwardRef<
 >(function Input({ label, error, className = '', id, ...props }, ref) {
   const inputId = id || props.name;
   return (
-    <div className="space-y-1">
+    <div className="space-y-1.5">
       {label && (
-        <label htmlFor={inputId} className="block text-sm font-medium text-slate-700">
+        <label htmlFor={inputId} className="block text-xs font-semibold tracking-wide text-slate-700 sm:text-sm">
           {label}
         </label>
       )}
       <input
         ref={ref}
         id={inputId}
-        className={`w-full rounded-lg border px-3 py-2 text-sm shadow-sm transition focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 ${
-          error ? 'border-red-500' : 'border-slate-300'
+        className={`w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-sm shadow-slate-900/[0.025] outline-none transition duration-200 placeholder:text-slate-400 hover:border-slate-300 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 ${
+          error ? 'border-red-400 focus:border-red-500 focus:ring-red-500/10' : 'border-slate-200'
         } ${className}`}
         {...props}
       />
@@ -70,17 +70,17 @@ export const Select = React.forwardRef<
 >(function Select({ label, error, className = '', id, children, ...props }, ref) {
   const selectId = id || props.name;
   return (
-    <div className="space-y-1">
+    <div className="space-y-1.5">
       {label && (
-        <label htmlFor={selectId} className="block text-sm font-medium text-slate-700">
+        <label htmlFor={selectId} className="block text-xs font-semibold tracking-wide text-slate-700 sm:text-sm">
           {label}
         </label>
       )}
       <select
         ref={ref}
         id={selectId}
-        className={`w-full rounded-lg border bg-white px-3 py-2 text-sm shadow-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 ${
-          error ? 'border-red-500' : 'border-slate-300'
+        className={`w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-sm shadow-slate-900/[0.025] outline-none transition duration-200 hover:border-slate-300 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 ${
+          error ? 'border-red-400 focus:border-red-500 focus:ring-red-500/10' : 'border-slate-200'
         } ${className}`}
         {...props}
       >
@@ -99,7 +99,7 @@ export function Card({
   className?: string;
 }) {
   return (
-    <div className={`rounded-xl border border-slate-200 bg-white shadow-sm ${className}`}>
+    <div className={`rounded-2xl border border-white/90 bg-white/90 shadow-[0_10px_35px_-18px_rgba(15,35,70,0.2)] ring-1 ring-slate-900/[0.035] backdrop-blur-sm transition-shadow duration-300 hover:shadow-[0_16px_44px_-20px_rgba(15,35,70,0.25)] ${className}`}>
       {children}
     </div>
   );
@@ -121,7 +121,7 @@ export function Badge({
     teal: 'bg-brand-100 text-brand-700',
   };
   return (
-    <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${styles[tone]}`}>
+    <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-bold capitalize tracking-wide ring-1 ring-inset ring-current/10 ${styles[tone]}`}>
       {children}
     </span>
   );
@@ -161,9 +161,11 @@ export function statusTone(status: string): 'slate' | 'green' | 'amber' | 'red' 
 
 export function LoadingState({ message = 'Loading...' }: { message?: string }) {
   return (
-    <div className="flex flex-col items-center justify-center gap-2 py-12 text-slate-500">
-      <Loader2 className="h-6 w-6 animate-spin text-brand-600" />
-      <p className="text-sm">{message}</p>
+    <div className="flex flex-col items-center justify-center gap-3 py-14 text-slate-500">
+      <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-50 text-brand-600 ring-1 ring-brand-100">
+        <Loader2 className="h-5 w-5 animate-spin" />
+      </span>
+      <p className="text-sm font-medium">{message}</p>
     </div>
   );
 }
@@ -172,7 +174,7 @@ export function ErrorAlert({ message }: { message: string }) {
   return (
     <div
       role="alert"
-      className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800"
+      className="flex items-start gap-3 rounded-xl border border-red-200/80 bg-red-50/90 p-4 text-sm leading-6 text-red-800 shadow-sm"
     >
       <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
       <span>{message}</span>
@@ -190,10 +192,13 @@ export function EmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center">
-      <h3 className="text-base font-semibold text-slate-900">{title}</h3>
-      <p className="mt-1 text-sm text-slate-500">{description}</p>
-      {action && <div className="mt-4">{action}</div>}
+    <div className="rounded-2xl border border-dashed border-brand-200 bg-gradient-to-br from-white to-brand-50/60 px-6 py-12 text-center">
+      <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-brand-600 shadow-sm ring-1 ring-brand-100">
+        <AlertCircle className="h-5 w-5" />
+      </span>
+      <h3 className="mt-4 text-base font-bold text-brand-950">{title}</h3>
+      <p className="mx-auto mt-1 max-w-md text-sm leading-6 text-slate-500">{description}</p>
+      {action && <div className="mt-5">{action}</div>}
     </div>
   );
 }
@@ -217,8 +222,8 @@ export function ConfirmDialog({
 }) {
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4" role="dialog" aria-modal="true">
-      <Card className="w-full max-w-md p-6">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-brand-950/55 p-4 backdrop-blur-sm" role="dialog" aria-modal="true">
+      <Card className="w-full max-w-md animate-[page-enter_180ms_ease-out] p-6 sm:p-7">
         <h3 className="text-lg font-semibold text-slate-900">{title}</h3>
         <p className="mt-2 text-sm text-slate-600">{description}</p>
         <div className="mt-6 flex justify-end gap-3">

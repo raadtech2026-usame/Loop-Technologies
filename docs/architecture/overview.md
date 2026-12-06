@@ -2,14 +2,15 @@
 
 ## Product and system shape
 
-Loop is the patient follow-up and medication reminder product from Loop Technologies. It uses a modular monolith: FastAPI routes call backend module services, SQLAlchemy models and Alembic persist tenant-scoped data in PostgreSQL, Redis backs Celery workers and Beat, and the React/Vite frontend calls versioned REST APIs under `/api/v1`.
+Loop is a configurable workspace platform for organizations across industries. Its shared core provides organization profiles, flexible records, work items, schedules, communication, reporting, and team access. Healthcare features are a separately enabled vertical. It uses a modular monolith: FastAPI routes call backend module services, SQLAlchemy models and Alembic persist tenant-scoped data in PostgreSQL, Redis backs Celery workers and Beat, and the React/Vite frontend calls versioned REST APIs under `/api/v1`.
 
 Tenant identity comes from authenticated membership. Client-supplied organization IDs do not grant data access. Reminder and outbox state are persisted in PostgreSQL so workers can recover work after restarts.
 
 ## Module boundaries
 
 - `backend/app/modules/auth` and `organizations`: identity, sessions, memberships, roles, organization settings.
-- `patients`, `appointments`, `followups`, `medications`, `reminders`: staff-managed patient logistics and schedules.
+- `workspace`: industry-neutral records and work items with tenant-defined record types and JSON attributes.
+- `patients`, `appointments`, `followups`, `medications`, `reminders`: healthcare vertical modules, enabled only for healthcare workspaces in the interface.
 - `notifications`, `whatsapp`, `sms`: outbox delivery, provider integrations, callbacks, webhook processing.
 - `reports`, `subscriptions`, `admin`, `audit`: metrics, billing foundation, platform operations, audit events.
 - `frontend/src/app`, `layouts`, `pages`, `services`: routing, session state, responsive shell, screens, API client.

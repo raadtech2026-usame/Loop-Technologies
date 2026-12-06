@@ -11,6 +11,8 @@ class OrganizationOut(BaseModel):
     id: UUID
     name: str
     slug: str
+    industry: str
+    workspace_profile: dict[str, Any]
     facility_type: str
     timezone: str
     default_language: str
@@ -26,10 +28,9 @@ class OrganizationOut(BaseModel):
 
 class OrganizationUpdateRequest(BaseModel):
     name: str | None = Field(default=None, min_length=2, max_length=200)
-    facility_type: str | None = Field(
-        default=None,
-        pattern="^(hospital|dental_clinic|medical_clinic|healthcare_center|other)$",
-    )
+    industry: str | None = Field(default=None, min_length=2, max_length=80)
+    workspace_profile: dict[str, Any] | None = None
+    facility_type: str | None = Field(default=None, max_length=50)
     timezone: str | None = Field(default=None, max_length=64)
     default_language: str | None = Field(default=None, pattern="^(en|so|ar)$")
     phone: str | None = Field(default=None, max_length=32)
@@ -55,7 +56,7 @@ class StaffMemberOut(BaseModel):
 class StaffMembershipUpdateRequest(BaseModel):
     role: str | None = Field(
         default=None,
-        pattern="^(org_owner|org_admin|doctor|dentist|receptionist|nurse|staff)$",
+        pattern="^(org_owner|org_admin|doctor|dentist|receptionist|nurse|staff|manager|operator|member)$",
     )
     title: str | None = Field(default=None, max_length=100)
     is_active: bool | None = None
@@ -65,7 +66,7 @@ class InvitationCreateRequest(BaseModel):
     email: EmailStr
     role: str = Field(
         default="staff",
-        pattern="^(org_admin|doctor|dentist|receptionist|nurse|staff)$",
+        pattern="^(org_admin|doctor|dentist|receptionist|nurse|staff|manager|operator|member)$",
     )
 
 

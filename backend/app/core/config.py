@@ -21,7 +21,7 @@ class Settings(BaseSettings):
 
     # Application
     app_name: str = "Loop"
-    environment: Literal["development", "test", "staging", "production"] = "development"
+    environment: Literal["development", "test", "staging", "production"] = "production"
     debug: bool = False
     api_v1_prefix: str = "/api/v1"
     secret_key: str = Field(

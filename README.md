@@ -1,6 +1,6 @@
 # Loop Technologies
 
-Loop is the patient follow-up and medication reminder product from Loop Technologies. Staff create and manage patients, appointments, follow-ups and medication schedules. The API scopes tenant data to the signed-in user's organization membership.
+Loop is a configurable workspace platform for organizations across industries. Its shared core provides tenant workspaces, flexible records, work items, schedules, communication, reporting, and team access. Healthcare-specific patients, appointments, follow-ups, and medication schedules are an optional vertical. The API scopes tenant data to the signed-in user's organization membership.
 
 ## Technology stack
 

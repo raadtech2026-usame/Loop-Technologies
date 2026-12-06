@@ -34,7 +34,7 @@ SENSITIVE_KEYS = {
 def _redact_sensitive_fields(
     logger: Any, method_name: str, event_dict: dict[str, Any]
 ) -> dict[str, Any]:
-    """Redact known sensitive keys so patient PII and secrets never leak into logs."""
+    """Redact sensitive personal data and secrets from application logs."""
     for key in list(event_dict.keys()):
         if key.lower() in SENSITIVE_KEYS:
             event_dict[key] = "[REDACTED]"

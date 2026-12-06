@@ -149,10 +149,44 @@ async def register_organization_and_owner(
         is_superadmin=False,
         last_login_at=datetime.now(UTC),
     )
+    industry = (
+        payload.industry.strip().lower()
+        if payload.industry
+        else "healthcare"
+        if payload.facility_type
+        else "general"
+    )
+    is_healthcare = any(
+        sector in industry
+        for sector in ("health", "medical", "medicine", "clinical", "hospital", "clinic", "dental", "pharmacy", "laboratory")
+    )
+    workspace_modules = ["contacts", "work_items", "messaging", "reports"]
+    workspace_labels = {
+        "contact": "Contact",
+        "contacts": "Contacts",
+        "work_item": "Work item",
+        "work_items": "Work items",
+    }
+    if is_healthcare:
+        workspace_modules.append("healthcare")
+        workspace_labels.update(
+            {
+                "contact": "Patient",
+                "contacts": "Patients",
+                "work_item": "Appointment",
+                "work_items": "Appointments",
+            }
+        )
+
     org = Organization(
         name=payload.organization_name.strip(),
         slug=slug,
-        facility_type=payload.facility_type,
+        industry=industry,
+        workspace_profile={
+            "modules": workspace_modules,
+            "labels": workspace_labels,
+        },
+        facility_type=payload.facility_type or "other",
         timezone=payload.timezone,
         default_language=payload.default_language,
         country=payload.country.upper(),
@@ -225,7 +259,7 @@ async def register_organization_and_owner(
         actor_user_id=user.id,
         resource_id=org.id,
         ip_address=ip_address,
-        metadata={"facility_type": org.facility_type},
+        metadata={"industry": org.industry},
     )
     await db.commit()
 

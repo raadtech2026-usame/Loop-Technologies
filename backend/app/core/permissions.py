@@ -14,6 +14,9 @@ class Role(StrEnum):
     RECEPTIONIST = "receptionist"
     NURSE = "nurse"
     STAFF = "staff"
+    MANAGER = "manager"
+    OPERATOR = "operator"
+    MEMBER = "member"
 
 
 class Permission(StrEnum):
@@ -60,6 +63,11 @@ class Permission(StrEnum):
     SUBSCRIPTION_MANAGE = "subscription:manage"
     AUDIT_READ = "audit:read"
 
+    # Industry-neutral workspace records and work items
+    WORKSPACE_READ = "workspace:read"
+    WORKSPACE_CREATE = "workspace:create"
+    WORKSPACE_UPDATE = "workspace:update"
+
 
 _CLINICAL_PERMISSIONS = {
     Permission.ORG_READ,
@@ -77,6 +85,9 @@ _CLINICAL_PERMISSIONS = {
     Permission.NOTIFICATION_READ,
     Permission.NOTIFICATION_SEND,
     Permission.REPORT_READ,
+    Permission.WORKSPACE_READ,
+    Permission.WORKSPACE_CREATE,
+    Permission.WORKSPACE_UPDATE,
 }
 
 _FRONT_DESK_PERMISSIONS = {
@@ -92,6 +103,9 @@ _FRONT_DESK_PERMISSIONS = {
     Permission.MEDICATION_READ,
     Permission.NOTIFICATION_READ,
     Permission.NOTIFICATION_SEND,
+    Permission.WORKSPACE_READ,
+    Permission.WORKSPACE_CREATE,
+    Permission.WORKSPACE_UPDATE,
 }
 
 _ORG_ADMIN_PERMISSIONS = {
@@ -119,10 +133,42 @@ ROLE_PERMISSIONS: dict[Role, set[Permission]] = {
     Role.RECEPTIONIST: _FRONT_DESK_PERMISSIONS,
     Role.STAFF: {
         Permission.ORG_READ,
+        Permission.WORKSPACE_READ,
+        Permission.WORKSPACE_CREATE,
+        Permission.WORKSPACE_UPDATE,
         Permission.PATIENT_READ,
         Permission.APPOINTMENT_READ,
         Permission.MEDICATION_READ,
         Permission.NOTIFICATION_READ,
+    },
+    Role.MANAGER: {
+        Permission.ORG_READ,
+        Permission.ORG_UPDATE,
+        Permission.STAFF_READ,
+        Permission.STAFF_INVITE,
+        Permission.STAFF_MANAGE,
+        Permission.WORKSPACE_READ,
+        Permission.WORKSPACE_CREATE,
+        Permission.WORKSPACE_UPDATE,
+        Permission.NOTIFICATION_READ,
+        Permission.NOTIFICATION_SEND,
+        Permission.REPORT_READ,
+        Permission.SUBSCRIPTION_READ,
+        Permission.AUDIT_READ,
+        Permission.SUBSCRIPTION_MANAGE,
+    },
+    Role.OPERATOR: {
+        Permission.ORG_READ,
+        Permission.STAFF_READ,
+        Permission.WORKSPACE_READ,
+        Permission.WORKSPACE_CREATE,
+        Permission.WORKSPACE_UPDATE,
+        Permission.NOTIFICATION_READ,
+        Permission.REPORT_READ,
+    },
+    Role.MEMBER: {
+        Permission.ORG_READ,
+        Permission.WORKSPACE_READ,
     },
 }
 

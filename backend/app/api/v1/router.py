@@ -16,6 +16,7 @@ from app.modules.reports.router import router as reports_router
 from app.modules.sms.router import router as sms_router
 from app.modules.subscriptions.router import router as subscriptions_router
 from app.modules.whatsapp.router import router as whatsapp_router
+from app.modules.workspace.router import router as workspace_router
 
 api_v1_router = APIRouter()
 api_v1_router.include_router(health_router)
@@ -27,6 +28,7 @@ api_v1_router.include_router(followups_router)
 api_v1_router.include_router(medications_router)
 api_v1_router.include_router(notifications_router)
 api_v1_router.include_router(whatsapp_router)
+api_v1_router.include_router(workspace_router)
 api_v1_router.include_router(sms_router)
 api_v1_router.include_router(subscriptions_router)
 api_v1_router.include_router(reports_router)

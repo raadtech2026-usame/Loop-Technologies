@@ -1,52 +1,72 @@
-import { Link, Outlet } from 'react-router-dom';
-import { HeartPulse } from 'lucide-react';
+import { Link, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '@/app/AuthContext';
+import { BrandLogo } from '@/components/BrandLogo';
 
 export function PublicLayout() {
   const { isAuthenticated } = useAuth();
+  const { pathname } = useLocation();
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
-          <Link to="/" className="flex items-center gap-2 font-bold text-slate-900">
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-600 text-white">
-              <HeartPulse className="h-5 w-5" />
+    <div className="flex min-h-screen flex-col">
+      <header className="sticky top-0 z-30 border-b border-white/70 bg-white/85 shadow-sm shadow-slate-900/[0.03] backdrop-blur-xl">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-2.5 sm:px-6 lg:px-8">
+          <Link
+            to="/"
+            className="group flex items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+          >
+            <BrandLogo size="sm" className="transition duration-300 group-hover:scale-[1.04]" />
+            <span className="leading-tight">
+              <span className="block text-base font-extrabold tracking-tight text-brand-950">Loop</span>
+              <span className="block text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-500">
+                Technologies
+              </span>
             </span>
-            <span className="text-lg tracking-tight">Loop</span>
           </Link>
-          <nav className="flex items-center gap-4 text-sm font-medium">
-            <Link to="/pricing" className="text-slate-600 hover:text-slate-900">
+
+          <nav aria-label="Main navigation" className="flex items-center gap-2 text-sm font-medium sm:gap-4">
+            <Link
+              to="/pricing"
+              className="hidden rounded-lg px-3 py-2 text-slate-600 transition hover:bg-brand-50 hover:text-brand-800 sm:inline-flex"
+            >
               Pricing
             </Link>
             {isAuthenticated ? (
               <Link
                 to="/dashboard"
-                className="rounded-lg bg-brand-600 px-4 py-2 text-white hover:bg-brand-700"
+                className="inline-flex items-center rounded-xl bg-gradient-to-r from-brand-600 to-brand-500 px-3.5 py-2.5 text-xs font-semibold text-white shadow-lg shadow-brand-600/20 transition duration-200 hover:-translate-y-0.5 hover:shadow-xl sm:px-4 sm:text-sm"
               >
                 Open Dashboard
               </Link>
             ) : (
               <>
-                <Link to="/login" className="text-slate-600 hover:text-slate-900">
+                <Link
+                  to="/login"
+                  className="rounded-lg px-2.5 py-2 text-slate-600 transition hover:bg-slate-100 hover:text-brand-900 sm:px-3"
+                >
                   Sign in
                 </Link>
                 <Link
                   to="/register"
-                  className="rounded-lg bg-brand-600 px-4 py-2 text-white hover:bg-brand-700"
+                  className="inline-flex items-center rounded-xl bg-gradient-to-r from-brand-600 to-brand-500 px-3.5 py-2.5 text-xs font-semibold text-white shadow-lg shadow-brand-600/20 transition duration-200 hover:-translate-y-0.5 hover:shadow-xl sm:px-4 sm:text-sm"
                 >
-                  Start Free Trial
+                  <span className="hidden sm:inline">Start Free Trial</span>
+                  <span className="sm:hidden">Get started</span>
                 </Link>
               </>
             )}
           </nav>
         </div>
       </header>
-      <main className="flex-1">
+
+      <main key={pathname} className="page-enter flex-1">
         <Outlet />
       </main>
-      <footer className="border-t border-slate-200 bg-white py-8 text-center text-xs text-slate-500">
-        Loop by Loop Technologies — Patient Follow-up & Medication Reminders
+
+      <footer className="mt-12 border-t border-white/70 bg-white/65 py-7 text-center backdrop-blur">
+        <p className="text-xs font-medium text-slate-500">
+          Loop Technologies <span className="mx-1 text-loop-cyan">·</span> Connect. Automate. Grow.
+        </p>
+        <p className="mt-1 text-[11px] text-slate-400">One workspace for every organization</p>
       </footer>
     </div>
   );

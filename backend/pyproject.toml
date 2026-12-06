@@ -1,7 +1,7 @@
 [project]
 name = "medirecall-backend"
 version = "0.1.0"
-description = "Loop multi-tenant patient follow-up and medication reminder SaaS backend"
+description = "Loop multi-tenant configurable workspace platform backend"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [

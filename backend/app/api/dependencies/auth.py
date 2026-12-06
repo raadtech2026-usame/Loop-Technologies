@@ -144,10 +144,33 @@ def require_permissions(
 
     async def _dependency(
         ctx: TenantContext = Depends(get_tenant_context),
+        db: AsyncSession = Depends(get_db),
     ) -> TenantContext:
         for perm in permissions:
             if not has_permission(ctx.role, perm, is_superadmin=ctx.is_superadmin):
                 raise ForbiddenError(f"Missing required permission: {perm.value}")
+        healthcare_permissions = {
+            Permission.PATIENT_READ,
+            Permission.PATIENT_CREATE,
+            Permission.PATIENT_UPDATE,
+            Permission.PATIENT_ARCHIVE,
+            Permission.APPOINTMENT_READ,
+            Permission.APPOINTMENT_CREATE,
+            Permission.APPOINTMENT_UPDATE,
+            Permission.APPOINTMENT_CANCEL,
+            Permission.MEDICATION_READ,
+            Permission.MEDICATION_CREATE,
+            Permission.MEDICATION_UPDATE,
+        }
+        if healthcare_permissions.intersection(permissions) and not ctx.is_superadmin:
+            organization = (
+                await db.execute(
+                    select(Organization).where(Organization.id == ctx.organization_id)
+                )
+            ).scalar_one_or_none()
+            enabled_modules = organization.workspace_profile.get("modules", []) if organization else []
+            if "healthcare" not in enabled_modules:
+                raise ForbiddenError("The healthcare module is not enabled for this workspace")
         return ctx
 
     return _dependency

@@ -36,11 +36,15 @@ def create_app() -> FastAPI:
 
     app = FastAPI(
         title=f"{settings.app_name} API",
-        description="Multi-tenant Patient Follow-up and Medication Reminder SaaS Platform",
+        description="Multi-tenant configurable workspace platform with optional industry verticals",
         version="0.1.0",
         docs_url="/docs" if settings.environment != "production" else None,
         redoc_url="/redoc" if settings.environment != "production" else None,
-        openapi_url=f"{settings.api_v1_prefix}/openapi.json",
+        openapi_url=(
+            f"{settings.api_v1_prefix}/openapi.json"
+            if settings.environment != "production"
+            else None
+        ),
         lifespan=lifespan,
     )
 
@@ -69,6 +73,8 @@ def create_app() -> FastAPI:
             response.headers["X-Content-Type-Options"] = "nosniff"
             response.headers["X-Frame-Options"] = "DENY"
             response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+            if settings.environment == "production":
+                response.headers["Strict-Transport-Security"] = "max-age=31536000"
             return response
         finally:
             request_id_ctx.reset(token_req)

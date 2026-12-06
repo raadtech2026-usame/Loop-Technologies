@@ -1,7 +1,11 @@
 """Health and readiness probe endpoints."""
 
 from datetime import UTC, datetime
+from functools import lru_cache
+from pathlib import Path
 
+from alembic.config import Config
+from alembic.script import ScriptDirectory
 from fastapi import APIRouter, Depends, Response, status
 from pydantic import BaseModel
 from redis.asyncio import Redis
@@ -12,6 +16,14 @@ from app.core.config import get_settings
 from app.core.database import get_db
 
 router = APIRouter(tags=["Health"])
+
+
+@lru_cache(maxsize=1)
+def _expected_migration_head() -> str | None:
+    """Return the migration head bundled with this application image."""
+    backend_dir = Path(__file__).resolve().parents[3]
+    config = Config(str(backend_dir / "alembic.ini"))
+    return ScriptDirectory.from_config(config).get_current_head()
 
 
 class ComponentCheck(BaseModel):
@@ -61,6 +73,20 @@ async def readiness_check(
     except Exception as exc:
         overall_ok = False
         checks["database"] = ComponentCheck(status="error", detail=type(exc).__name__)
+
+    # A reachable database with an absent or stale schema is not ready for traffic.
+    try:
+        result = await db.execute(text("SELECT version_num FROM alembic_version"))
+        applied_revision = result.scalar_one_or_none()
+        expected_revision = _expected_migration_head()
+        if applied_revision is None or applied_revision != expected_revision:
+            overall_ok = False
+            checks["migrations"] = ComponentCheck(status="error", detail="schema_out_of_date")
+        else:
+            checks["migrations"] = ComponentCheck(status="ok")
+    except Exception:
+        overall_ok = False
+        checks["migrations"] = ComponentCheck(status="error", detail="schema_unavailable")
 
     # Redis check (skipped when running isolated unit tests without Redis)
     if settings.environment == "test":

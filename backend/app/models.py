@@ -27,6 +27,7 @@ from app.modules.users.models import (
     UserSession,
 )
 from app.modules.whatsapp.models import WhatsAppIntegration, WhatsAppWebhookEvent
+from app.modules.workspace.models import WorkspaceRecord, WorkspaceWorkItem
 
 __all__ = [
     "Base",
@@ -50,6 +51,8 @@ __all__ = [
     "OutboxEvent",
     "WhatsAppIntegration",
     "WhatsAppWebhookEvent",
+    "WorkspaceRecord",
+    "WorkspaceWorkItem",
     "SMSIntegration",
     "SubscriptionPlan",
     "OrganizationSubscription",

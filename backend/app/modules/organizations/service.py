@@ -40,6 +40,8 @@ def _to_org_out(org: Organization) -> OrganizationOut:
         id=org.id,
         name=org.name,
         slug=org.slug,
+        industry=org.industry,
+        workspace_profile=org.workspace_profile,
         facility_type=org.facility_type,
         timezone=org.timezone,
         default_language=org.default_language,
@@ -73,6 +75,50 @@ async def update_current_organization(
         raise NotFoundError("Organization not found")
 
     data = payload.model_dump(exclude_unset=True)
+    if "industry" in data and isinstance(data["industry"], str):
+        industry = data["industry"].strip().lower()
+        if len(industry) < 2:
+            raise ValidationAppError("Industry must contain at least two characters")
+        data["industry"] = industry
+        is_healthcare = any(
+            sector in industry
+            for sector in (
+                "health",
+                "medical",
+                "medicine",
+                "clinical",
+                "hospital",
+                "clinic",
+                "dental",
+                "pharmacy",
+                "laboratory",
+            )
+        )
+        profile = dict(org.workspace_profile or {})
+        modules = list(profile.get("modules", []))
+        labels = dict(profile.get("labels", {}))
+        if is_healthcare:
+            if "healthcare" not in modules:
+                modules.append("healthcare")
+            labels.update(
+                {
+                    "contact": "Patient",
+                    "contacts": "Patients",
+                    "work_item": "Appointment",
+                    "work_items": "Appointments",
+                }
+            )
+        else:
+            modules = [module for module in modules if module != "healthcare"]
+            labels.update(
+                {
+                    "contact": "Contact",
+                    "contacts": "Contacts",
+                    "work_item": "Work item",
+                    "work_items": "Work items",
+                }
+            )
+        data["workspace_profile"] = {**profile, "modules": modules, "labels": labels}
     if "timezone" in data and data["timezone"] is not None:
         try:
             ZoneInfo(data["timezone"])

@@ -24,7 +24,7 @@ if TYPE_CHECKING:
 
 
 class Organization(Base, UUIDPrimaryKeyMixin, TimestampMixin, SoftDeleteMixin):
-    """Healthcare business tenant (hospital, dental clinic, medical clinic, etc.)."""
+    """Tenant workspace shared by organizations in any industry."""
 
     __tablename__ = "organizations"
     __table_args__ = (
@@ -36,6 +36,16 @@ class Organization(Base, UUIDPrimaryKeyMixin, TimestampMixin, SoftDeleteMixin):
 
     name: Mapped[str] = mapped_column(String(200), nullable=False)
     slug: Mapped[str] = mapped_column(String(120), unique=True, nullable=False, index=True)
+    industry: Mapped[str] = mapped_column(String(80), default="healthcare", nullable=False)
+    workspace_profile: Mapped[dict[str, Any]] = mapped_column(
+        JSONType,
+        default=lambda: {
+            "modules": ["contacts", "work_items", "messaging", "reports", "healthcare"],
+            "labels": {"contact": "Patient", "contacts": "Patients", "work_item": "Appointment", "work_items": "Appointments"},
+        },
+        nullable=False,
+    )
+    # Deprecated compatibility field. New workspaces use `industry`.
     facility_type: Mapped[str] = mapped_column(String(50), default="medical_clinic", nullable=False)
     timezone: Mapped[str] = mapped_column(String(64), default="UTC", nullable=False)
     default_language: Mapped[str] = mapped_column(String(10), default="en", nullable=False)
@@ -82,7 +92,8 @@ class OrganizationMembership(Base, UUIDPrimaryKeyMixin, TimestampMixin):
         UniqueConstraint("organization_id", "user_id", name="uq_org_membership_org_user"),
         UniqueConstraint("organization_id", "id", name="uq_org_membership_org_id_id"),
         CheckConstraint(
-            "role IN ('org_owner','org_admin','doctor','dentist','receptionist','nurse','staff')",
+            "role IN ('org_owner','org_admin','doctor','dentist','receptionist','nurse','staff',"
+            "'manager','operator','member')",
             name="membership_role_valid",
         ),
     )

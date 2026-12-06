@@ -45,6 +45,8 @@ export interface Organization {
   id: string;
   name: string;
   slug: string;
+  industry: string;
+  workspace_profile: { modules: string[]; labels: Record<string, string> };
   facility_type: string;
   timezone: string;
   default_language: string;
@@ -56,6 +58,34 @@ export interface Organization {
   reminder_settings: Record<string, unknown>;
   is_active: boolean;
   created_at: string;
+}
+
+export interface WorkspaceRecord {
+  id: string;
+  organization_id: string;
+  record_type: string;
+  display_name: string;
+  email: string | null;
+  phone: string | null;
+  attributes: Record<string, unknown>;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface WorkspaceWorkItem {
+  id: string;
+  organization_id: string;
+  record_id: string | null;
+  item_type: string;
+  title: string;
+  description: string | null;
+  status: 'open' | 'in_progress' | 'done' | 'cancelled';
+  starts_at: string | null;
+  ends_at: string | null;
+  assigned_user_id: string | null;
+  attributes: Record<string, unknown>;
+  created_at: string;
+  updated_at: string;
 }
 
 export interface StaffMember {

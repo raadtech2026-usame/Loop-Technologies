@@ -10,6 +10,7 @@ class AdminOrganizationOut(BaseModel):
     id: UUID
     name: str
     slug: str
+    industry: str
     facility_type: str
     country: str
     timezone: str

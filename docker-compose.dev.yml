@@ -6,18 +6,36 @@ services:
     image: loop-technologies/loop-api:local
     ports:
       - "127.0.0.1:${LOOP_TECH_API_PORT:-18000}:8000"
+    environment:
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+      SECRET_KEY: ${SECRET_KEY:-local-development-only-secret-key-123456}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:-}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5173}
+      BACKEND_CORS_ORIGINS: ${BACKEND_CORS_ORIGINS:-http://localhost:5173,http://localhost:3000}
 
   celery_worker:
     build:
       context: ./backend
       dockerfile: Dockerfile
     image: loop-technologies/loop-api:local
+    environment:
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+      SECRET_KEY: ${SECRET_KEY:-local-development-only-secret-key-123456}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:-}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5173}
+      BACKEND_CORS_ORIGINS: ${BACKEND_CORS_ORIGINS:-http://localhost:5173,http://localhost:3000}
 
   celery_beat:
     build:
       context: ./backend
       dockerfile: Dockerfile
     image: loop-technologies/loop-api:local
+    environment:
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+      SECRET_KEY: ${SECRET_KEY:-local-development-only-secret-key-123456}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:-}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5173}
+      BACKEND_CORS_ORIGINS: ${BACKEND_CORS_ORIGINS:-http://localhost:5173,http://localhost:3000}
 
   frontend:
     build:
@@ -26,3 +44,5 @@ services:
     image: loop-technologies/loop-web:local
     ports:
       - "127.0.0.1:${LOOP_TECH_WEB_PORT:-15173}:80"
+    environment:
+      API_BASE_URL: ${API_BASE_URL:-/api/v1}
