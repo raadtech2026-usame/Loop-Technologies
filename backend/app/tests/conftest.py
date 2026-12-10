@@ -4,10 +4,13 @@ import os
 from collections.abc import AsyncGenerator
 from pathlib import Path
 
-os.environ.setdefault("ENVIRONMENT", "test")
+os.environ["ENVIRONMENT"] = "test"
 os.environ.setdefault("SECRET_KEY", "test-secret-key-at-least-32-characters-long-12345")
 os.environ.setdefault("RATE_LIMIT_ENABLED", "false")
 os.environ.setdefault("SMS_DEFAULT_PROVIDER", "mock")
+# Keep test configuration independent of any developer .env settings.
+os.environ["APP_NAME"] = "Loop"
+os.environ["ENCRYPTION_KEY"] = "MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDA="
 
 import pytest
 from httpx import ASGITransport, AsyncClient

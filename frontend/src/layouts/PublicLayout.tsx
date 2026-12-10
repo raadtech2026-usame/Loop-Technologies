@@ -62,11 +62,20 @@ export function PublicLayout() {
         <Outlet />
       </main>
 
-      <footer className="mt-12 border-t border-white/70 bg-white/65 py-7 text-center backdrop-blur">
-        <p className="text-xs font-medium text-slate-500">
-          Loop Technologies <span className="mx-1 text-loop-cyan">·</span> Connect. Automate. Grow.
-        </p>
-        <p className="mt-1 text-[11px] text-slate-400">One workspace for every organization</p>
+      <footer className="mt-12 border-t border-white/70 bg-white/70 px-4 py-7 backdrop-blur">
+        <div className="mx-auto flex max-w-7xl flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="text-xs font-medium text-slate-600">Loop Technologies <span className="mx-1 text-loop-cyan">·</span> Connect. Automate. Grow.</p>
+            <p className="mt-1 text-[11px] text-slate-400">One workspace for every organization</p>
+          </div>
+          <nav aria-label="Legal and company information" className="flex flex-wrap gap-x-4 gap-y-2 text-xs font-semibold">
+            <Link className="text-slate-600 underline-offset-4 hover:text-brand-800 hover:underline" to="/privacy-policy">Privacy Policy</Link>
+            <Link className="text-slate-600 underline-offset-4 hover:text-brand-800 hover:underline" to="/terms">Terms of Service</Link>
+            <Link className="text-slate-600 underline-offset-4 hover:text-brand-800 hover:underline" to="/data-deletion">Data Deletion</Link>
+            <Link className="text-slate-600 underline-offset-4 hover:text-brand-800 hover:underline" to="/about">About</Link>
+            <Link className="text-slate-600 underline-offset-4 hover:text-brand-800 hover:underline" to="/contact">Contact</Link>
+          </nav>
+        </div>
       </footer>
     </div>
   );

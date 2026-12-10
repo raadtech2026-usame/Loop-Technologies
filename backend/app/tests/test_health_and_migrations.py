@@ -109,6 +109,7 @@ def test_alembic_upgrade_and_downgrade_from_empty_db(tmp_path: Path, monkeypatch
         "outbox_events",
         "whatsapp_integrations",
         "whatsapp_webhook_events",
+        "public_privacy_requests",
         "sms_integrations",
         "subscription_plans",
         "organization_subscriptions",

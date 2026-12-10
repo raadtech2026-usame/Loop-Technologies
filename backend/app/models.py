@@ -17,6 +17,7 @@ from app.modules.organizations.models import (
     OrganizationMembership,
 )
 from app.modules.patients.models import Patient, PatientConsent
+from app.modules.privacy.models import PublicPrivacyRequest
 from app.modules.reminders.models import Reminder
 from app.modules.sms.models import SMSIntegration
 from app.modules.subscriptions.models import OrganizationSubscription, SubscriptionPlan
@@ -40,6 +41,7 @@ __all__ = [
     "EmailVerificationToken",
     "Patient",
     "PatientConsent",
+    "PublicPrivacyRequest",
     "Appointment",
     "FollowUp",
     "Medication",

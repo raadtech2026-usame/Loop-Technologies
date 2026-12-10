@@ -12,6 +12,8 @@ from app.modules.medications.router import router as medications_router
 from app.modules.notifications.router import router as notifications_router
 from app.modules.organizations.router import router as organizations_router
 from app.modules.patients.router import router as patients_router
+from app.modules.privacy.router import admin_router as privacy_admin_router
+from app.modules.privacy.router import router as privacy_router
 from app.modules.reports.router import router as reports_router
 from app.modules.sms.router import router as sms_router
 from app.modules.subscriptions.router import router as subscriptions_router
@@ -34,3 +36,5 @@ api_v1_router.include_router(subscriptions_router)
 api_v1_router.include_router(reports_router)
 api_v1_router.include_router(audit_router)
 api_v1_router.include_router(admin_router)
+api_v1_router.include_router(privacy_router)
+api_v1_router.include_router(privacy_admin_router)

@@ -8,6 +8,7 @@ import { PricingPage } from '@/pages/public/PricingPage';
 import { LoginPage } from '@/pages/public/LoginPage';
 import { RegisterPage } from '@/pages/public/RegisterPage';
 import { ForgotPasswordPage } from '@/pages/public/ForgotPasswordPage';
+import { AboutPage, ContactPage, DataDeletionPage, PrivacyPolicyPage, TermsPage } from '@/pages/public/LegalPages';
 import { LoadingState } from '@/components/ui';
 import { WorkspaceDashboardPage, WorkspaceRecordsPage, WorkspaceWorkItemsPage } from '@/pages/WorkspacePages';
 import { WhatsAppOAuthCallbackPage } from '@/pages/WhatsAppIntegrationPage';
@@ -28,6 +29,11 @@ export function App() {
       <Route path="/register" element={<RegisterPage />} />
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/reset-password" element={<AuthPage mode="reset" />} />
+      <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+      <Route path="/terms" element={<TermsPage />} />
+      <Route path="/data-deletion" element={<DataDeletionPage />} />
+      <Route path="/about" element={<AboutPage />} />
+      <Route path="/contact" element={<ContactPage />} />
     </Route>
     <Route element={<RequireAuth />}>
       <Route path="/integrations/whatsapp/callback" element={<WhatsAppOAuthCallbackPage />} />
